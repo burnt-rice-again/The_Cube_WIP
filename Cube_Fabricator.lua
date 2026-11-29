@@ -54,7 +54,7 @@ local function new_game_plus(comp)
 end
 function UIMsg.new_game_plus(comp, ent) 
 
-	UI.AddLayout('<ConfirmDialog title="Begin New Universe" body = "Start a new universe. You will keep all technologies and start with an additional unit placed in this buildings garage slot"/>', {
+	UI.AddLayout('<ConfirmDialog title="Begin New Universe" body = "Start a new universe. You will keep all technologies and start with an additional unit placed in this buildings garage slot\nGame will be autosaved right now so you can return\nYour Blueprint library will also be transffered to the new save"/>', {
 		construct = function(w)
 			w.list:Add("<Text margin_top=10/>", { text = "Days since cube awakening: " .. tostring(Map:GetTotalDays()) })
 			local settings = Map:GetSettings()
@@ -92,20 +92,12 @@ function UIMsg.new_game_plus(comp, ent)
 		end,
 		cancel = function(w) w:RemoveFromParent() end,
 		ok = function(w)
-			print("OK")
 			w:RemoveFromParent()
 			local settings = Tool.Copy(Map:GetSettings())
 			settings.scenario = "The_Cube_WIP/Scenario"
 			settings.unlock_all_techs = true
 			if not settings.run_times then settings.run_times = {} end
 			table.insert(settings.run_times, Map:GetTotalDays())
-			-- Add Items back 
-			-- for key, val in pairs(data.items.ic_micro_universe.production_recipe.ingredients) do 
-			-- 	print(key, val)
-			-- 	if key ~= "ic_cube_blue" then 
-			-- 		comp.owner:AddItem(key, val)
-			-- 	end
-			-- end
 			--Game.DeleteGame("Auto_Save_Cube_Portal_" .. #settings.run_times)
 			Game.SaveGame("Auto_Save_Cube_Portal_" .. #settings.run_times)
 			local owner = comp.owner

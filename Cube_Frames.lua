@@ -208,6 +208,7 @@ data.frames.f_explorable:RegisterFrame("fc_volcano", {
 	visual = "blight_set_03",
 	slots = {cube = 1},
 	is_explorable = true,
+	size = "Other",
 })
 data.frames.f_explorable:RegisterFrame("fc_wire_weed", {
 	name = "Wire Weed Plant",

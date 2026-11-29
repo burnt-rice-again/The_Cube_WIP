@@ -175,7 +175,7 @@ data.techs.tc_cube_red_1 = {
 	unlocks = {
 		-- new resources
 		"ic_cube_red","reinforced_plate",
-		"xc_cube_red",
+		"xc_cube_red","fc_volcano",
 	},
 	require_tech = { "tc_robot_metallurgy_1", "tc_cube_blue_1" },
 	progress_count = 100,
