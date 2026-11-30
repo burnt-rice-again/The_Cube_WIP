@@ -48,7 +48,13 @@ end
 function package:on_player_faction_spawn(faction, is_respawn)
 	local settings = Map.GetSettings()
 	if settings.unlock_all_techs == true then Unlock_All_Technologies = true end
-	if settings.library then faction.extra_data.library = Tool.Copy (settings.library) end 
+	if settings.library then 
+		-- faction.extra_data.library = Tool.Copy (settings.library)  
+		for key, val in pairs(settings.library) do 
+			UI.Run(function() UILibrarySaveItemAsNew(faction.extra_data.library, val, false) end)
+		end
+	end
+	print(faction.extra_data.library)
 
 
 
