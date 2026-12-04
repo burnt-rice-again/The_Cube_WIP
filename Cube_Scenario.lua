@@ -54,7 +54,6 @@ function package:on_player_faction_spawn(faction, is_respawn)
 			UI.Run(function() UILibrarySaveItemAsNew(faction.extra_data.library, val, false) end)
 		end
 	end
-	print(faction.extra_data.library)
 
 
 

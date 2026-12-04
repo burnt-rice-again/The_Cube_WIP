@@ -258,8 +258,7 @@ local function delta_to_output(delta, skip_1024)
 end
 
 function  cc_time_travel_machine:on_add(comp, cause)
-    
-    if comp.has_extra_data == false then 
+    if comp.has_extra_data == false or not comp.extra_data.delta or not comp.extra_data.supplied then 
         comp.extra_data.delta = 10
         comp.extra_data.supplied = {}
     end
@@ -354,7 +353,7 @@ local function new_order_id(comp)
     }
     local new_id = req[math.random(1,#req)]
     -- make it so their is likely space for special CUBE
-    if (comp.extra_data.delta >= 1014 and comp.extra_data.delta < 1024 ) then
+    if (comp.has_extra_data and comp.extra_data.delta >= 1014 and comp.extra_data.delta < 1024 ) then
         new_id = "ic_time_crystal"
     end
 
@@ -496,8 +495,9 @@ function cc_time_travel_machine:get_ui(comp)
         <HorizontalList> 
             <Reg def_id="v_alert" num={threat_num}/><Text text="   Threat Level:" style = "hl"/><Text text={alert_text} style = {alert_style}/>
         </HorizontalList>
-        <Text text = "Per alert level attackers get:"/>
+        <Text text = "Per threat level attackers get:"/>
         <Text text = "20% efficiency and 200 health"/>
+        <Text text = "+1 Maximum group size"/>
     </VerticalList>
 </Box>]], {
 		cmpimg = '<img id="' .. self.id .. '"/>',

@@ -260,8 +260,7 @@ data.instructions.check_alt_item = {
             local item = data.items[input.id]
             if item and item.alt_item then 
                 -- has alt recipe
-                input.id = item.alt_item
-                Set(comp, state, out_id, input)
+                Set(comp, state, out_id, {id = item.alt_item})
                 return 
             end
         end
@@ -392,3 +391,28 @@ data.instructions.request_wait.func = function(comp, state, cause, c, item, chan
     comp:SetStateSleep(1)
     return true
 end
+
+
+--- tobo put into its own mod 
+
+data.instructions.cancel_request = {
+    func = function(comp, state, cause, in_id)
+
+        local item = GetId(comp, state, in_id)
+        if item then 
+            for key, slot in ipairs(comp.owner.slots) do 
+                if (slot.id == item) then slot:CancelOrders() end 
+            end
+        end
+	end,
+	args = {
+        { 'in', "Recipe", "Item to cancel orders for" },
+	},
+	name = "Cancel Request",
+	desc = "Cancels any incoming orders for the input item",
+	category = "Logic",
+	icon = "Main/skin/Icons/Special/Commands/Make Order.png",
+	explain = [[Cancels any incoming orders for the input item
+    Other crafting components may rerequest items immediatly if they are still trying to produce the item
+]],
+}

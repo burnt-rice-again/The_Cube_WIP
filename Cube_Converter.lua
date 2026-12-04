@@ -87,7 +87,7 @@ function cc_scrap_converter:get_ui(comp)
 			for k,v in pairs(self.recipes) do
 				
 				if v.tech == nil or comp.faction:IsUnlocked(v.tech) then 
-					if not added then added = true r:Add("Text", { text = L("<hl>%s</>", "Known Recipes"), size = 30 }) end
+					if not added then added = true r:Add("Text", { text = L("<hl>%s</>", "Known Recipes"), size = 20 }) end
 
 					if v.desc ~= nil then
 						r:Add("Text",{text = v.desc})
