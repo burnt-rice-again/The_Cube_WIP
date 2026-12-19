@@ -1,9 +1,10 @@
 TODO
-        More ENTRY 001 logs
-        Praise the Cube More 
-
-Ignoring 
-    locked items show up in fabricator UI 
+time travel delta to def tool tip 
+mod settings 
+    auto confirm 
+    power slider 
+    soul multiplier
+entry log consolidation 
 
 
 --- stuff i cant do because there isnt a method 
