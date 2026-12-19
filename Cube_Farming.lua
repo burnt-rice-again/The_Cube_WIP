@@ -365,14 +365,15 @@ function cc_planter:on_update(comp, cause)
         -- TODO change this 
         if is_pos_plantable(comp,cord.x ,cord.y ,self.range) then 
             -- Fufill Process 
+            local owner = comp.owner
             comp:FulfillProcess()
-            AddCubeThroughFixed(comp.owner, self.output_cube)
+            AddCubeThroughFixed(owner, self.output_cube)
             --comp.owner:AddItem(self.output_cube)
             --place crop 
             local x, y = cord.x, cord.y
             -- parameters to pass to next tick so no errors occur
             local faction = comp.faction
-            local key = comp.owner.key
+            local key = owner.key
             local extra_data = comp.extra_data or {}
             Map.Defer( function()
             --print('placing plant')
@@ -384,8 +385,9 @@ function cc_planter:on_update(comp, cause)
                 next_visual = 1,
             })
 
-            plant:Place(x,y,comp.owner,false)
-            if comp and comp.is_equipped then
+            plant:Place(x,y,owner,false)
+            print(comp.is_equipped)
+            if comp and comp.is_equipped == true then
                 comp:RotateComponent(plant)
                 end
             end)

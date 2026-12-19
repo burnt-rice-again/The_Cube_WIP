@@ -142,7 +142,7 @@ Power output is affected by component effciency boosts.]],
 })
 cc_crystal_power:RegisterComponent("cc_power_souls",{
 	name = "Soul Consumption", --"Crystal Power Extractor",
-	texture = 'Main/textures/icons/components/Component_PowerCell_01_S.png',
+	texture = 'The_Cube_WIP/textures/c_soul_power.png',
 	desc = [[<bl>By the Power of Frienship!</> 
 	<img width="50" height="50" id="ic_soul_plasma"/><img width="32" height="32" image="Main/skin/Icons/Common/32x32/Arrow.png"/><img width="50" height="50" image="Main/textures/icons/values/power.png"/>
 	Requires drastically less Cube time compared to crystal power]],

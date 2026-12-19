@@ -300,7 +300,7 @@ data.codex.xc_cube_green = {
 
         The <gl>Yield</><img image="Main/skin/Icons/Common/32x32/Seed.png"/> and <gl>Growth Time</> may have <hl>mutated</> from the original seed.
 
-        <hl>Select for better seeds to increase planter efciency.</>
+        <hl>Select for better seeds to increase planter efficiency.</>
 
         Unwanted planter seeds can be recycled in the assembler
             ]]
