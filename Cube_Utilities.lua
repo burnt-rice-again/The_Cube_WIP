@@ -211,7 +211,7 @@ function DeserializeCompExtraData(ent, data)
 	for key,val in ipairs(ent.components) do 
 		i = i + 1
 		--print(data[i], val.id, next(data[i]) ~= nil)
-		if next(data[i]) ~= nil then 
+		if next(data[i]) ~= nil and val.base_id ~= "c_behavior" then 
 			val.extra_data = Tool.Copy(data[i])
 			if val.def.on_add then val.def:on_add(val) end
 		end
@@ -254,6 +254,7 @@ function DeserializeItems(ent, data)
 			elseif slot_data.extra_data ~= nil then 
 				val:SetItemAndStack(slot_data.id, slot_data.stack, Tool.Copy(slot_data.extra_data))
 			else 
+				print(val, slot_data)
 				val:SetItemAndStack(slot_data.id, slot_data.stack)
 			end
 		end
@@ -262,6 +263,40 @@ function DeserializeItems(ent, data)
 		end
 	end 
 end 
+
+function Delay.PlaceTimeTravelBot(arg)
+	local settings = arg.settings
+	local faction = arg.faction
+	local loc = arg.loc
+		--- new game plus bots 
+	if (settings.extra_bots) then 
+		faction:Unlock("xc_new_game_plus")
+		for key, val in pairs(settings.extra_bots) do
+			--local ent = Map.CreateEntity(faction, val.frame)
+			local ent = CreateFrameOrBlueprint(faction, val.bp)
+			DeserializeCompExtraData(ent, val.extra_data)
+			DeserializeItems(ent, val.items)
+			-- clear goto register 
+			ent:SetRegister(FRAMEREG_GOTO)
+			-- local ent = Tool.StringToTable(val.ent)
+			-- ent.powered_down = false
+			-- if val.behavior_id then 
+			local b_comp = ent:FindComponent("c_behavior", true, 1, true)
+			if b_comp ~= nil and b_comp.has_extra_data and b_comp.extra_data.main_id then
+				-- print(b_comp.extra_data.main_id) 
+				-- print(GetFactionBehaviorAsmById(faction, b_comp.extra_data.main_id))
+				SetBehavior(b_comp, b_comp.extra_data.main_id)
+				-- SetBehavior(b_comp, val.behavior_id)
+				--Action.SendForEntity("Behavior", ent, { comp = b_comp })
+
+			end
+			ent:Place(loc.x-8,loc.y)
+		end
+	end
+end
+
+
+
 -- Need to overwrite base game function to change the table
 local race_foundations = {
 	robot = "f_human_foundation_basic",

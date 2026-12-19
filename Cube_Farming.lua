@@ -385,10 +385,13 @@ function cc_planter:on_update(comp, cause)
             })
 
             plant:Place(x,y,comp.owner,false)
-            comp:RotateComponent(plant)
+            if comp and comp.is_equipped then
+                comp:RotateComponent(plant)
+                end
             end)
             comp:SetRegisterCoord(1, nil)
             start_process(self, comp, x, y)
+            
 
         else 
             comp:FlagRegisterError(2,"Can no longer Plant At Target")

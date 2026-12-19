@@ -28,7 +28,10 @@ package.includes = {
 	'Cube_Instructions.lua',
 	"Cube_DefinitionTooltip.lua",
 	"Cube_Codex.lua",
-	"Cube_UI_Box.lua"
+	"Cube_UI_Box.lua",
+
+	"Cube_Library.lua",
+	"Cube_Library_Ai.lua"
 }
 
 -- called when mod is initializing

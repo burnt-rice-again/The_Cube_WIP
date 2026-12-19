@@ -504,9 +504,9 @@ local function anti_cube_explosion(comp)
 			while count > 0 do 
 				local miner = frame:FindComponent("c_miner",true,count) 
 				if miner then 
-					-- Map.Defer(function ()
-					-- 	miner:Activate()
-					-- end )
+					Map.Defer(function ()
+						miner:Activate()
+					end )
 					--miner:SetRegister(1,miner:GetRegister(1))
 					miner.extra_data = nil
 				end 

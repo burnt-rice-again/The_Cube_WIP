@@ -45,7 +45,8 @@ Power output is affected by component effciency boosts.]],
 	-- battery
 	adjust_extra_power = true,
     registers = {{filter = "number", ui_icon = "icon_small_battery" , tip = "Battery Percentage to Request Recharge [ 0 - 100 ]"},
-	{ read_only = true, tip = "Power Production" }}
+	{ read_only = true, tip = "Power Production" },
+	{ read_only = true, tip = "Missing Fuel" }}
 }) 
 function cc_crystal_power:on_update(comp, cause)
 	-- on_update is also called when work has finished, only refill stored power when actually on low power
@@ -62,21 +63,22 @@ function cc_crystal_power:on_update(comp, cause)
         local can_make, missing, no_space = comp:PrepareProduceProcess(self.consume_list,self.output_list)
         if not can_make then
 			-- wait for materials 
-            comp:FlagRegisterError(1)
             comp:SetStateSleep(50)
 			comp.extra_power = 0
 			comp:SetRegisterNum(2,0)
+			comp:SetRegister(3,missing)
+            comp:FlagRegisterError(3)
 			--comp:StopEffects()
             return
         end
 		-- recharge now
-        comp:FlagRegisterError(1,false)
         comp:FulfillProcess()
 		if self.cube_out ~= 0 then
         	AddCubeThroughFixed(comp.owner,self.cube_out)
 		end
 		comp.extra_power = math.floor(self.drain_rate * (comp.effective_boost/100))
 		comp:SetRegister(2, { id = "v_power_production", num = comp.extra_power  * TICKS_PER_SECOND })
+		comp:SetRegister(3,nil)
 		comp.light_color = {self.rgb[1],self.rgb[2],self.rgb[3], 3}
         comp:SetStateStartWork(self.charge_time,5)
 		-- check batteries are on frame // maybe just give it a small battery?
@@ -87,24 +89,37 @@ function cc_crystal_power:on_update(comp, cause)
 	else
 		-- go to sleep until it needs to charge
         comp:CancelProcess()
-		comp:FlagRegisterError(1,false)
 		comp:SetRegisterNum(2,0)
+		comp:SetRegister(3,nil)
 		-- check every 10 seconds if power is below target 
         comp:SetStateSleep(100)
 		comp.extra_power = 0
+
+		if comp.owner.battery_total == 0 then 
+			comp:FlagRegisterError(1)
+		end 
 		--comp:StopEffects()
     end
 end
 function cc_crystal_power:on_add(comp)
     if comp:RegisterIsEmpty(1) == true then 
 		comp:SetRegisterNum(1,50) 
+		comp:SetRegisterId(2, "v_power_production")
 	end
 end
 function cc_crystal_power:get_reg_error(comp)
+	local extra = " "
 	if comp.owner.battery_total == 0 then 
-		return "Building has no battery storage\nTherefore will not stop producing"
+		extra = "\nBuilding has no battery storage\nTherefore will not stop producing"
+	end
+	 
+	local missing_id = comp:GetRegisterId(3)
+	if missing_id == nil then
+		return "Awaiting Refresh (max 20 seconds)" .. extra
+	elseif comp.owner:HaveFreeSpace(missing_id) then
+		return "No space for fuel" .. extra
 	else
-    	return "Missing Inputs to produce power\nor no space for output"
+		return "Missing Inputs to produce power" .. extra
 	end
 end
 cc_crystal_power:RegisterComponent("cc_crystal_power_red",{

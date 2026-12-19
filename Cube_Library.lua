@@ -1,0 +1,476 @@
+-- local function LibraryGetItemName(item, type)
+-- 	if item.name then return item.name end
+-- 	if not type then type = item.type end
+-- 	if type == 'B' then return NOLOC(L(item.multi and "New Multi Blueprint" or "New Blueprint")) end
+-- 	if type == 'C' then return NOLOC(L("New Behavior")) end
+-- 	error('Unknown library item '..tostring(item))
+-- end
+
+-- local function LibraryGetTypeName(item)
+-- 	if item.type == 'B' then return "Blueprint" end
+-- 	if item.type == 'C' then return "Behavior" end
+-- 	error('Unknown library type '..tostring(item.type))
+-- end
+
+-- local function LibraryGetLibraryName(remote)
+-- 	return remote and "Library" or "Favorites"
+-- end
+-- local iter_nothing, iter_components = function() end, function(bp_components, i)
+-- 	while true do
+-- 		i = i + 1
+-- 		local comp = bp_components[i]
+-- 		if not comp then return end
+-- 		local comp_id, payload = comp[1], comp[3]
+-- 		local payload_comp_def = payload and data.components[comp_id]
+-- 		local payload_base_id = payload_comp_def and payload_comp_def.base_id
+-- 		if payload_base_id then return i, comp, payload, payload_base_id end
+-- 	end
+-- end
+-- local function iblueprintcomponents(tbl)
+-- 	local comps = tbl.components
+-- 	if comps then return iter_components, comps, 0 end
+-- 	local multi = tbl.multi
+-- 	if not multi then return iter_nothing end
+-- 	local iter_multi_temp
+-- 	return function(tbl_multi, i)
+-- 		while true do
+-- 			if iter_multi_temp then
+-- 				local comp_idx, comp, payload, payload_base_id = iter_components(iter_multi_temp, i & 0xFFF)
+-- 				i = i & 0xFFFF000
+-- 				if comp then return i | comp_idx, comp, payload, payload_base_id end
+-- 			end
+-- 			i = i + 0x1000
+-- 			local bp = tbl_multi[i >> 12]
+-- 			if not bp then return end
+-- 			iter_multi_temp = bp.components
+-- 		end
+-- 	end, multi, 0
+-- end
+
+-- -- Import all entries into a library owner, allocating IDs from the save or profile.
+-- function Cube_ImportLibrary(src_library, target_owner, id_count_owner)
+-- 	assert(type(src_library) == "table", "Source library must be a table")
+-- 	assert(type(target_owner) == "table", "Target library owner must be a table")
+-- 	assert(type(id_count_owner) == "table", "Library ID counter owner must be a table")
+
+-- 	local source = Tool.Copy(src_library)
+-- 	local ids = {}
+-- 	for id, item in pairs(source) do
+-- 		assert(type(id) == "number" and id > 0 and id % 1 == 0 and type(item) == "table" and item.id == id,
+-- 			"Invalid source library entry: " .. tostring(id))
+-- 		assert(item.type == 'B' or item.type == 'C', "Invalid library item type for " .. tostring(id))
+-- 		ids[#ids + 1] = id
+-- 	end
+-- 	table.sort(ids)
+
+-- 	local function check_dependency(id, expected_type)
+-- 		local item = source[id]
+-- 		--print(item, id)
+-- 		assert(item and item.type == expected_type,
+-- 			"Missing or invalid " .. expected_type .. " dependency: " .. tostring(id))
+-- 	end
+
+-- 	-- check for missing dependency
+-- 	for _, id in ipairs(ids) do
+-- 		local item = source[id]
+-- 		if item.type == 'B' then
+-- 			for _, _, payload, base_id in iblueprintcomponents(item) do
+-- 				if base_id == 'c_behavior' then check_dependency(payload, 'C') end
+-- 			end
+-- 		elseif item.type == "C" then
+-- 			for _, inst in ipairs(item) do
+-- 				if inst.sub and inst.sub ~= 0 then check_dependency(inst.sub, 'C')
+-- 				elseif inst.bp then check_dependency(inst.bp, 'B') end
+-- 			end
+-- 		end
+-- 	end
+
+-- 	print("dependency check complete")
+
+-- 	local target = target_owner.library or {}
+-- 	local hashes, mapping, imports = LibraryGetAllHashes(target), {}, {}
+-- 	local id_count = id_count_owner.library_id_count or 0
+-- 	for _, id in ipairs(ids) do
+-- 		local hash = LibraryHashItem(source, source[id], {})
+-- 		local mapped = hashes[hash]
+-- 		if not mapped then
+-- 			repeat id_count = id_count + 1 until not target[id_count]
+-- 			mapped = id_count
+-- 			hashes[hash] = mapped
+-- 			imports[#imports + 1] = id
+-- 		end
+-- 		mapping[id] = mapped
+-- 	end
+
+-- 	for _, id in ipairs(imports) do
+-- 		local item = source[id]
+-- 		LibraryApplyMapping(item, mapping)
+-- 		item.id, item.rev = mapping[id], item.rev or 1
+-- 		target[item.id] = item
+-- 	end
+-- 	target_owner.library = target
+-- 	id_count_owner.library_id_count = id_count
+-- 	return mapping
+-- end
+
+-- local function LibraryHashItem(library, item, out_deps, ...)
+-- 	local first_pass_child
+-- 	if ... then -- more arguments means called by LibraryHashItem
+-- 		local dep_item_id, reflist, refidx, dep_item_type = item, ...
+-- 		reflist[refidx] = dep_item_id
+-- 		item = library[dep_item_id]
+-- 		if not item then out_deps[dep_item_id] = false return 0 end -- item was probably deleted
+-- 		if item.type ~= dep_item_type then print("[LibraryHashItem] Unexpected type", item.type, "of dependency", dep_item_id) return 0 end
+
+-- 		if not out_deps.second_pass then
+-- 			local hash = out_deps[dep_item_id]
+-- 			if hash then
+-- 				if hash == true then -- detected recursion
+-- 					out_deps.recursion = true
+-- 					if out_deps.out_recursion then out_deps.out_recursion[dep_item_id] = true end -- if the caller is interested in this
+-- 				end
+-- 				return hash
+-- 			end
+-- 			first_pass_child = true
+-- 		elseif out_deps[dep_item_id] then
+-- 			return true -- reached recursing point
+-- 		end
+-- 	end
+
+-- 	local item_id, item_rev, item_type, item_folder, item_order = item.id, item.rev, item.type, item.folder, item.order
+
+-- 	out_deps[item_id] = true -- for recursion detection
+-- 	local bp_payloads, code_subs, code_bps
+-- 	if item_type == 'B' then
+-- 		for comp_idx,bpcomp,payload,payload_base_id in iblueprintcomponents(item) do
+-- 			if payload_base_id == 'c_behavior' then
+-- 				if not bp_payloads then bp_payloads = {} end
+-- 				bpcomp[3] = LibraryHashItem(library, payload, out_deps, bp_payloads, comp_idx, 'C')
+-- 			elseif payload_base_id == 'c_fabricator' then
+-- 				if not bp_payloads then bp_payloads = {} end
+-- 				bpcomp[3] = LibraryHashItem(library, payload, out_deps, bp_payloads, comp_idx, 'B')
+-- 			end
+-- 		end
+-- 	elseif item_type == 'C' then
+-- 		for inst_idx,inst in ipairs(item) do
+-- 			if inst.sub and inst.sub ~= 0 then -- legacy behaviors used 0 to reference self
+-- 				if not code_subs then code_subs = {} end
+-- 				inst.sub = LibraryHashItem(library, inst.sub, out_deps, code_subs, inst_idx, 'C')
+-- 			elseif inst.bp then
+-- 				if not code_bps then code_bps = {} end
+-- 				inst.bp = LibraryHashItem(library, inst.bp, out_deps, code_bps, inst_idx, 'B')
+-- 			end
+-- 		end
+-- 	else error('[LIBRARY] Unknown item type') end
+
+-- 	item.id, item.rev, item.folder, item.order = nil, nil, nil, nil
+-- 	local hash = Tool.Hash(item)
+-- 	item.id, item.rev, item.folder, item.order = item_id, item_rev, item_folder, item_order
+
+-- 	if bp_payloads then
+-- 		for comp_idx,v in pairs(bp_payloads) do
+-- 			if comp_idx <= 0xFFF then -- see iblueprintcomponents
+-- 				item.components[comp_idx][3] = v
+-- 			else
+-- 				item.multi[comp_idx >> 12].components[comp_idx & 0xFFF][3] = v
+-- 			end
+-- 		end
+-- 	end
+-- 	if code_subs then
+-- 		for inst_idx,inst_sub in pairs(code_subs) do
+-- 			item[inst_idx].sub = inst_sub
+-- 		end
+-- 	end
+-- 	if code_bps then
+-- 		for inst_idx,inst_bp in pairs(code_bps) do
+-- 			item[inst_idx].bp = inst_bp
+-- 		end
+-- 	end
+
+-- 	if first_pass_child then
+-- 		if out_deps.recursion then
+-- 			-- After encountering recursion, any child needs to be re-evaluated starting from it.
+-- 			-- For example, in a recursion like A->B->C->A, B needs to be hashed as B->C->A->B.
+-- 			-- So we run a second pass where out_deps is just used for recursion detection.
+-- 			out_deps[item_id] = LibraryHashItem(library, item, { second_pass = true, [item_id] = true })
+-- 		else
+-- 			out_deps[item_id] = hash
+-- 		end
+-- 	else
+-- 		if out_deps.recursion then out_deps.recursion = nil end
+-- 		out_deps[item_id] = nil
+-- 	end
+
+-- 	return hash
+-- end
+
+
+-- local function LibraryModifyItemExecute(library, arg, remote)
+-- 	local mode = arg.mode
+-- 	if mode == 'create' then
+-- 		local item, item_id = arg.item, LibraryNewId(remote)
+-- 		if not item then item = {} arg.item = item elseif not remote then item = Tool.Copy(item) arg.item = item end -- avoid modifying input (but return changes via arg for UILibrarySaveItemAsNew)
+-- 		item.id, item.rev, item.type, item.folder = item_id, 1, arg.type or item.type, arg.folder or item.folder
+-- 		library[item_id] = item
+-- 		if not remote and item.type == 'B' then LibraryClearEntityReferences(item) end
+-- 		return item_id
+-- 	elseif mode == 'name' then
+-- 		library[arg.id].name = arg.name
+-- 	elseif mode == 'delete' then
+-- 		local item = library[arg.id]
+-- 		if remote and item.type == 'C' then ClearFactionBehaviorCache(item.id, item.rev) end
+-- 		library[item.id] = nil
+-- 	elseif mode == 'data' then
+-- 		local item_or_items, batch, set_behavior = arg.item, arg.batch, arg.set_behavior
+-- 		if not remote then item_or_items = Tool.Copy(item_or_items) arg.item = item_or_items end -- avoid modifying input (but return changes via arg for UILibrarySaveItem)
+-- 		for i=(batch and 1 or 0),(batch and #item_or_items or 0) do
+-- 			local item = (i == 0 and item_or_items or item_or_items[i])
+-- 			local old_item = library[item.id]
+-- 			if remote and old_item.type == 'C' then
+-- 				ClearFactionBehaviorCache(old_item.id, old_item.rev)
+-- 			end
+-- 			item.rev = old_item.rev + 1
+-- 			library[item.id] = item
+-- 			if not remote and item.type == 'B' then LibraryClearEntityReferences(item) end
+-- 		end
+-- 		if set_behavior and set_behavior.comp.exists then EntityAction.Behavior(set_behavior.comp.owner, set_behavior) end
+-- 	elseif mode == 'move' then
+-- 		LibraryMoveItem(library, library[arg.id], arg.folder, arg.above, arg.below)
+-- 	elseif mode == 'duplicate' then
+-- 		local item, item_id = Tool.Copy(library[arg.id]), LibraryNewId(remote)
+-- 		library[item_id], item.id, item.rev, item.order = item, item_id, 1, (item.order or item.id) + 0.1
+-- 	elseif mode == 'import' then
+-- 		local arr, mapping, folder = arg.arr, arg.mapping, arg.folder
+-- 		if not remote then arr = Tool.Copy(arr) arg.arr = arr end -- avoid modifying references (but return changes via arg for CallLibraryImport)
+-- 		for _,aitem in ipairs(arr) do
+-- 			local aitem_id = aitem.id
+-- 			local mapped_id = mapping[aitem_id]
+-- 			if mapped_id then
+-- 				local old_item = library[mapped_id]
+-- 				if remote and old_item.type == 'C' then
+-- 					ClearFactionBehaviorCache(old_item.id, old_item.rev)
+-- 				end
+-- 				aitem.id, aitem.rev = mapped_id, old_item.rev + 1
+-- 			else
+-- 				mapped_id = LibraryNewId(remote)
+-- 				mapping[aitem_id] = mapped_id
+-- 				aitem.id, aitem.rev = mapped_id, 1
+-- 				if folder then aitem.folder = folder end
+-- 			end
+-- 			library[mapped_id] = aitem
+-- 			if not remote and aitem.type == 'B' then LibraryClearEntityReferences(aitem) end
+-- 			if remote then -- validate potentially tampered data coming from local library
+-- 				if aitem.type == 'B' then ProcessLibraryBlueprint(aitem, function (bp) ValidateCustomBlueprint(bp) end) end
+-- 				if aitem.type == 'C' then ProcessLibraryBlueprint(aitem, function (bp) ValidateCustomBehavior(bp) end) end
+-- 			end
+-- 		end
+-- 		for _,aitem in ipairs(arr) do LibraryApplyMapping(aitem, mapping) end -- apply final mapping
+-- 		return arr[1].id
+-- 	elseif mode == 'folder_name' then
+-- 		local old_folder, new_folder = arg.old, arg.new
+-- 		local match, match_len = old_folder .. '/', #old_folder + 1
+-- 		for _,fitem in pairs(library) do
+-- 			local fitemfolder = fitem.folder
+-- 			if fitemfolder == old_folder then
+-- 				fitem.folder = new_folder
+-- 			elseif fitemfolder and fitemfolder:find(match, 1, true) == 1 then
+-- 				fitem.folder = new_folder .. fitemfolder:sub(match_len)
+-- 			end
+-- 		end
+-- 		return nil, old_folder, new_folder
+-- 	elseif mode == 'folder_delete' then
+-- 		local folder, type = arg.folder, arg.type
+-- 		local match, parent = folder .. '/', folder:match('(.*)/')
+-- 		for _,item in pairs(library) do
+-- 			local item_folder = item.folder
+-- 			if item_folder and (item_folder == folder or item_folder:find(match, 1, true) == 1) and (not type or item.type == type) then
+-- 				if remote and item.type == 'C' then ClearFactionBehaviorCache(item.id, item.rev) end
+-- 				library[item.id] = nil
+-- 			end
+-- 		end
+-- 		return nil, folder, parent
+-- 	end
+-- end
+
+
+-- local function on_confirm(props, arr, mapping)
+-- 	if arr then do_import(arr, mapping) return end
+-- 	props.on_accept = arr and function() do_import(arr, mapping) end
+-- 	props.title = msg_title
+-- 	return props
+-- end
+-- local function Library_modify_item(arg, target_other_library)
+-- 	if open_editor and arg.mode == 'delete' and arg.id == open_editor.bp.id then open_editor.library_item = nil end
+-- 	if target_other_library then
+-- 		Action.SendForLocalFaction("FactionLibrary", arg)
+-- 	else
+-- 		local new_item_id, old_folder, new_folder = LibraryModifyItemExecute(Game.GetProfile().library, arg)
+-- 		self:refresh_list(new_item_id, old_folder, new_folder)
+-- 	end
+-- end
+-- local function LibraryNewId(remote)
+-- 	local tbl = (remote and Map.GetSave())
+-- 	local id_count = (tbl.library_id_count or 0) + 1
+-- 	tbl.library_id_count = id_count
+-- 	return id_count
+-- end
+
+-- local function LibraryClearEntityReferences(item)
+-- 	local regs = item.regs
+-- 	if not regs then
+-- 		local multi = item.multi
+-- 		if multi then
+-- 			for _,bp in ipairs(multi) do
+-- 				LibraryClearEntityReferences(bp)
+-- 			end
+-- 		end
+-- 		return
+-- 	end
+-- 	for k,reg in pairs(regs) do
+-- 		if type(reg) == "table" then
+-- 			local reg_queue = reg.queue
+-- 			for q=(reg_queue and #reg_queue or 0),0,-1 do
+-- 				local r = (q == 0 and reg or reg_queue[q])
+-- 				if r.entity and type(r.entity) == 'userdata' then -- keep numerical references to entities in a multi-blueprint
+-- 					r.entity = nil
+-- 					r.num = r.num ~= 0 and r.num or nil
+-- 					if not next(r) then
+-- 						if q > 0 then table.remove(reg_queue, q) if not next(reg_queue) then reg.queue = nil end end
+-- 						if not next(reg) then regs[k] = nil if not next(regs) then item.regs = nil return end end
+-- 					end
+-- 				end
+-- 			end
+-- 		end
+-- 	end
+-- end
+-- local function Cube_library_import_item (library, arg, remote)
+-- 	if arg.mode == "create" then 
+-- 		local item, item_id = arg.item, LibraryNewId(remote)
+-- 		if not item then item = {} arg.item = item elseif not remote then item = Tool.Copy(item) arg.item = item end -- avoid modifying input (but return changes via arg for UILibrarySaveItemAsNew)
+-- 		item.id, item.rev, item.type, item.folder = item_id, 1, arg.type or item.type, arg.folder or item.folder
+-- 		library[item_id] = item
+-- 		if not remote and item.type == 'B' then LibraryClearEntityReferences(item) end
+-- 		return item_id
+-- 	elseif arg.mode == "import" then
+-- 		local arr, mapping, folder = arg.arr, arg.mapping, arg.folder
+-- 		if not remote then arr = Tool.Copy(arr) arg.arr = arr end -- avoid modifying references (but return changes via arg for CallLibraryImport)
+-- 		for _,aitem in ipairs(arr) do
+-- 			local aitem_id = aitem.id
+-- 			local mapped_id = mapping[aitem_id]
+-- 			if mapped_id then
+-- 				local old_item = library[mapped_id]
+-- 				if remote and old_item.type == 'C' then
+-- 					ClearFactionBehaviorCache(old_item.id, old_item.rev)
+-- 				end
+-- 				aitem.id, aitem.rev = mapped_id, old_item.rev + 1
+-- 			else
+-- 				mapped_id = LibraryNewId(remote)
+-- 				mapping[aitem_id] = mapped_id
+-- 				aitem.id, aitem.rev = mapped_id, 1
+-- 				if folder then aitem.folder = folder end
+-- 			end
+-- 			library[mapped_id] = aitem
+-- 			if not remote and aitem.type == 'B' then LibraryClearEntityReferences(aitem) end
+-- 			if remote then -- validate potentially tampered data coming from local library
+-- 				if aitem.type == 'B' then ProcessLibraryBlueprint(aitem, function (bp) ValidateCustomBlueprint(bp) end) end
+-- 				if aitem.type == 'C' then ProcessLibraryBlueprint(aitem, function (bp) ValidateCustomBehavior(bp) end) end
+-- 			end
+-- 		end
+-- 		for _,aitem in ipairs(arr) do LibraryApplyMapping(aitem, mapping) end -- apply final mapping
+-- 		return arr[1].id
+-- 	end
+-- end
+
+
+-- function Cube_UILibraryPrepareImport(src_library, trg_library, item_or_folder, exists_cb, confirm_cb, only_dependencies, popup_next_to, folder_limit_type)
+-- 	-- Hash the incoming item and its dependencies (and get the list of dependencies)
+-- 	local item, src_dep_hashes, item_hash = (type(item_or_folder) ~= "string" and item_or_folder), {}
+-- 	if item then
+-- 		if only_dependencies then src_dep_hashes.out_recursion = {} end
+-- 		item_hash = LibraryHashItem(src_library, item, src_dep_hashes)
+-- 		if only_dependencies then
+-- 			only_dependencies = not src_dep_hashes.out_recursion[item.id]
+-- 			src_dep_hashes.out_recursion = nil
+-- 			if only_dependencies and not next(src_dep_hashes) then return end -- no dependencies, leave early
+-- 		end
+-- 	end
+
+	
+-- 	-- Hash the entire target library
+-- 	local name_trgs, imports, mapping = {B={},C={}}, {}, {}
+-- 	local hash_trgs = LibraryGetAllHashes(trg_library, name_trgs)
+
+-- 	-- Match up incoming item and its dependencies with the target library
+-- 	local folder = not item and item_or_folder
+-- 	if only_dependencies then
+-- 		imports[1] = false
+-- 	elseif item then
+-- 		imports[1] = { item, (hash_trgs[item_hash] or false), (name_trgs[item.type][item.name] or false) }
+-- 	else -- folder
+-- 		imports[1] = false
+-- 		local match = folder .. '/'
+-- 		for i,v in pairs(src_library) do
+-- 			if v.type == "B" or v.type == "C" then
+-- 				local vfolder = v.folder
+-- 				if vfolder and (vfolder == folder or vfolder:find(match, 1, true) == 1) and (not folder_limit_type or v.type == folder_limit_type) then
+-- 					src_dep_hashes[v.id] = LibraryHashItem(src_library, v, src_dep_hashes)
+-- 				end
+-- 			end
+-- 		end
+-- 	end
+
+-- 	for src_dep_id, src_dep_hash in pairs(src_dep_hashes) do
+-- 		if src_dep_hash ~= false then -- existing item
+-- 			local dep_item = src_library[src_dep_id]
+-- 			imports[#imports + 1] = { dep_item, (hash_trgs[src_dep_hash] or false), (name_trgs[dep_item.type][dep_item.name] or false) }
+-- 		else -- deleted item
+-- 			mapping[src_dep_id] = false
+-- 		end
+-- 	end
+
+-- 	-- Check if their same content already exists in target library
+-- 	if not imports[1] or imports[1][2] then
+-- 		local refsmatch = true
+-- 		for i=2,#imports do if not imports[i][2] then refsmatch = false break end end
+-- 		if refsmatch then
+-- 			for i=2,#imports do mapping[imports[i][1].id], imports[i] = imports[i][2], false end
+-- 			return --exists_cb(imports[1] and trg_library[imports[1][2]], mapping)
+-- 		end
+-- 	end
+	
+-- 	local function CheckNextImport(i)
+-- 		print("check import", i, imports[i])
+-- 		local import_ref = imports[i]
+-- 		if not import_ref then
+-- 			local arr = {}
+-- 			arr.mode = "create"
+-- 			for k,v in ipairs(imports) do
+-- 				if v then
+-- 					arr[#arr+1] = v[1]
+-- 				end
+-- 			end
+-- 			if #arr == 0 then -- can happen on folder import if nothing is to be overwritten/added
+-- 				return --exists_cb(imports[1] and trg_library[imports[1][2]], mapping)
+-- 			end
+-- 			-- local confirm_overwrite = not folder and not only_dependencies and imports[1][3]
+-- 			--local is_remote = trg_library ~= Game.GetProfile().library
+-- 			--local destination_name = LibraryGetLibraryName(is_remote)
+			
+-- 			-- always overwirtie
+-- 			mapping[imports[1][1].id] = imports[1][3] 
+-- 			Cube_library_import_item(trg_library ,arr, true)
+-- 		-- elseif import_ref[2] then -- use reference with same content already existing in target library
+-- 		-- 	mapping[import_ref[1].id], imports[i] = import_ref[2], false
+-- 		-- 	return true
+-- 		-- elseif import_ref[3] then -- reference with the same name but different content exists
+-- 		-- 		-- always overwrite
+-- 		-- 		mapping[import_ref[1].id] = import_ref[3]
+				
+				
+-- 		else
+-- 			return CheckNextImport(i + 1)
+-- 		end
+-- 	end
+-- 	return CheckNextImport(2)
+-- end
+

@@ -48,11 +48,8 @@ end
 function package:on_player_faction_spawn(faction, is_respawn)
 	local settings = Map.GetSettings()
 	if settings.unlock_all_techs == true then Unlock_All_Technologies = true end
-	if settings.library then 
-		-- faction.extra_data.library = Tool.Copy (settings.library)  
-		for key, val in pairs(settings.library) do 
-			UI.Run(function() UILibrarySaveItemAsNew(faction.extra_data.library, val, false) end)
-		end
+	if settings.library then
+		Cube_ImportLibrary(faction, settings.library)
 	end
 
 
@@ -183,30 +180,36 @@ function package:on_player_faction_spawn(faction, is_respawn)
 	transport:Place(loc.x+4,loc.y+4)
 	--transport:AddItem("ic_cube_empty")
 
+	Map.Delay("PlaceTimeTravelBot", 3, {
+		settings = settings, 
+		faction = faction, 
+		loc = loc,
+	})
+	-- Map.Defer(function()
+	-- 		--- new game plus bots 
+	-- 	if (settings.extra_bots) then 
+	-- 		faction:Unlock("xc_new_game_plus")
+	-- 		for key, val in pairs(settings.extra_bots) do
+	-- 			--local ent = Map.CreateEntity(faction, val.frame)
+	-- 			local ent = CreateFrameOrBlueprint(faction, val.bp)
+	-- 			DeserializeCompExtraData(ent, val.extra_data)
+	-- 			DeserializeItems(ent, val.items)
+	-- 			-- clear goto register 
+	-- 			ent:SetRegister(FRAMEREG_GOTO)
+	-- 			-- local ent = Tool.StringToTable(val.ent)
+	-- 			-- ent.powered_down = false
+	-- 			-- if val.behavior_id then 
+	-- 			local b_comp = ent:FindComponent("c_behavior", true, 1, true)
+	-- 			if b_comp ~= nil and b_comp.has_extra_data and b_comp.extra_data.main_id then 
+	-- 				SetBehavior(b_comp, b_comp.extra_data.main_id)
+	-- 				-- SetBehavior(b_comp, val.behavior_id)
+	-- 				--Action.SendForEntity("Behavior", ent, { comp = b_comp })
 
-		--- new game plus bots 
-	if (settings.extra_bots) then 
-		faction:Unlock("xc_new_game_plus")
-		for key, val in pairs(settings.extra_bots) do
-			--local ent = Map.CreateEntity(faction, val.frame)
-			local ent = CreateFrameOrBlueprint(faction, val.bp)
-			DeserializeCompExtraData(ent, val.extra_data)
-			DeserializeItems(ent, val.items)
-			-- clear goto register 
-			ent:SetRegister(FRAMEREG_GOTO)
-			-- local ent = Tool.StringToTable(val.ent)
-			-- ent.powered_down = false
-			-- if val.behavior_id then 
-			local b_comp = ent:FindComponent("c_behavior", true, 1, true)
-			if b_comp ~= nil and b_comp.has_extra_data and b_comp.extra_data.main_id then 
-				SetBehavior(b_comp, b_comp.extra_data.main_id)
-				-- SetBehavior(b_comp, val.behavior_id)
-				--Action.SendForEntity("Behavior", ent, { comp = b_comp })
-
-			end
-			ent:Place(loc.x-8,loc.y)
-		end
-	end
+	-- 			end
+	-- 			ent:Place(loc.x-8,loc.y)
+	-- 		end
+	-- 	end
+	-- end)
 
 
 
