@@ -16,10 +16,10 @@ data.frames.f_bot_1s_as.production_recipe = CreateProductionRecipe({ reinforced_
 data.frames.f_bot_1s_as.movement_speed = 6
 data.frames.f_bot_1s_as.component_boost = 40
 data.frames.f_bot_1m1s.production_recipe = CreateProductionRecipe({ ic_soul_happy = 1, wire = 16, reinforced_plate = 16 }, { c_robotics_factory = 80 })
-data.frames.f_bot_1l_a.production_recipe = CreateProductionRecipe({ ic_soul_happy = 1, engine = 4, reinforced_plate = 32 }, { c_robotics_factory = 80 })
+data.frames.f_bot_1l_a.production_recipe = CreateProductionRecipe({ ic_soul_happy = 1, phase_leaf = 4, reinforced_plate = 16 }, { c_robotics_factory = 80 })
 data.frames.f_bot_1m_c.movement_speed = 6
-data.frames.f_bot_1m_c.production_recipe = CreateProductionRecipe({ ic_soul_happy = 1, engine = 4, reinforced_plate = 12, fused_electrodes = 4 }, { c_robotics_factory = 80 })
-data.frames.f_bot_1s_adw.production_recipe = CreateProductionRecipe({ ic_soul_happy = 1, engine = 1, reinforced_plate = 9, fused_electrodes = 16 }, { c_robotics_factory = 80 })
+data.frames.f_bot_1m_c.production_recipe = CreateProductionRecipe({ ic_soul_happy = 1, ic_time_crystal = 4, reinforced_plate = 9 }, { c_robotics_factory = 80 })
+data.frames.f_bot_1s_adw.production_recipe = CreateProductionRecipe({ ic_soul_happy = 1, ic_time_crystal = 4, reinforced_plate = 9, }, { c_robotics_factory = 80 })
 data.frames.f_bot_2m_as.production_recipe = CreateProductionRecipe({ ic_soul_happy = 2, engine = 4, reinforced_plate = 16, fused_electrodes = 32 }, { c_robotics_factory = 80 })
 -- Building Frames 
 -- lvl 0d

@@ -382,7 +382,7 @@ data.techs.tc_cube_anti_2 = {
 data.techs.tc_cube_anti_3= {
 	order = 42,
 	name = "Future Invasion", -- recovered database etc.
-	desc = "Send Expeditions to the future to steal materials not craftable with the current technology\n\nWarning beware of response from attacked timeline",
+	desc = "Send Expeditions to the future to steal materials not craftable with our current technology\n\nWarning beware of response from attacked timeline",
 	texture = data.items.fused_electrodes.texture,
 	unlocks = {
 		-- new resources
@@ -534,7 +534,7 @@ data.techs.tc_robot_frames_5 = {
 		"f_bot_1s_as","f_bot_1m1s",
 	},
 	require_tech = { "tc_building4","tc_robot_frames_4" },
-	progress_count = 100,
+	progress_count = 50,
 	uplink_recipe = CreateUplinkRecipe({ reinforced_plate = 1, ic_soul_happy = 1}, 50),
 	category = "Humility",
 }
@@ -549,7 +549,7 @@ data.techs.tc_robot_frames_6 = {
 	},
 	require_tech = { "tc_robot_frames_5" },
 	progress_count = 100,
-	uplink_recipe = CreateUplinkRecipe({ reinforced_plate = 1, ic_soul_happy = 1, engine = 1}, 50),
+	uplink_recipe = CreateUplinkRecipe({ reinforced_plate = 1, ic_soul_happy = 1, phase_leaf = 1}, 50),
 	category = "Humility",
 }
 data.techs.tc_robot_frames_7 = {
@@ -563,7 +563,7 @@ data.techs.tc_robot_frames_7 = {
 	},
 	require_tech = { "tc_robot_frames_6" },
 	progress_count = 100,
-	uplink_recipe = CreateUplinkRecipe({ reinforced_plate = 1, ic_soul_happy = 1, engine = 1, fused_electrodes = 1}, 50),
+	uplink_recipe = CreateUplinkRecipe({ reinforced_plate = 1, ic_soul_happy = 1, ic_time_crystal = 1}, 50),
 	category = "Humility",
 }
 data.techs.tc_robot_frames_8 = {
@@ -577,7 +577,7 @@ data.techs.tc_robot_frames_8 = {
 	},
 	require_tech = { "tc_robot_frames_7" },
 	progress_count = 100,
-	uplink_recipe = CreateUplinkRecipe({ reinforced_plate = 1, ic_soul_happy = 1, engine = 1, fused_electrodes = 1, ic_soul_plasma = 1}, 50),
+	uplink_recipe = CreateUplinkRecipe({ reinforced_plate = 1, ic_soul_happy = 1, ic_time_crystal = 1, fused_electrodes = 1}, 50),
 	category = "Humility",
 }
 --- buildings 
