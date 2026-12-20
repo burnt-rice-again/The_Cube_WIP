@@ -322,3 +322,15 @@ data.frames.f_dropped_item.on_destroy = function(self, entity, damager_entity)
 		end
 	end
 end
+
+data.frames.f_dropped_item.on_placed = function(self, entity)
+	print("check dropped item on placed")
+	Map.Defer(function()
+		for key,val in pairs(entity.slots) do
+			print(val)
+			if val.id == "ic_soul_plasma" then 
+				val:Clear(true)
+			end
+		end
+	end)
+end

@@ -386,7 +386,6 @@ function cc_planter:on_update(comp, cause)
             })
 
             plant:Place(x,y,owner,false)
-            print("Farming check error fix", comp.exists)
             if comp and comp.exists == true then
                 comp:RotateComponent(plant)
                 end
