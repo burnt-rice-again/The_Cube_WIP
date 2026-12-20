@@ -29,8 +29,7 @@ package.includes = {
 	"Cube_DefinitionTooltip.lua",
 	"Cube_Codex.lua",
 	"Cube_UI_Box.lua",
-
-	"Cube_Library.lua",
+	
 	"Cube_Library_Ai.lua"
 }
 

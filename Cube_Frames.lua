@@ -324,13 +324,38 @@ data.frames.f_dropped_item.on_destroy = function(self, entity, damager_entity)
 end
 
 data.frames.f_dropped_item.on_placed = function(self, entity)
-	print("check dropped item on placed")
 	Map.Defer(function()
 		for key,val in pairs(entity.slots) do
-			print(val)
 			if val.id == "ic_soul_plasma" then 
 				val:Clear(true)
 			end
 		end
 	end)
 end
+-- data.frames.f_dropped_item.can_interact = function(entity, interactor)
+-- 	for i,v in ipairs(entity.slots) do
+-- 		if v.id == "ic_soul_plasma" then 
+-- 				v:Clear(true)
+-- 		elseif v.unreserved_stack > 0 and (interactor:HaveFreeSpace(v.id) or interactor:GetFreeSocket(v.id)) then
+-- 			return true
+-- 		end
+-- 	end
+-- end
+-- data.frames.f_dropped_item.on_interact = function(entity, interactor, retry, only_id, only_amount)
+-- 	local items_remain = 0
+-- 	for i,v in ipairs(entity.slots) do
+-- 		if v.id == "ic_soul_plasma" then 
+-- 				v:Clear(true)
+-- 		else
+-- 			local stack, got = v.stack, 0
+-- 			if stack > 0 and (not only_id or v.id == only_id) and (not only_amount or only_amount > 0) then
+-- 				got = interactor:TransferFrom(entity, v.id, (only_amount and math.min(stack, only_amount) or stack), true, true)
+-- 				if only_amount then only_amount = only_amount - got end
+-- 			end
+-- 			items_remain = items_remain + stack - got
+-- 		end
+-- 	end
+-- 	if items_remain == 0 then
+-- 		entity:Destroy()
+-- 	end
+-- end
