@@ -159,6 +159,10 @@ local function AddStats(max_lines, list, header_type, def, comp, entity, faction
 			max_lines = max_lines + 1
 			if AddStat("icon_small_time", string.format("<gl>%.f</>", comp.extra_data.growth_time / TICKS_PER_SECOND), "Growth Time [seconds]") then goto full end
 		end
+		if comp and comp.has_extra_data and comp.extra_data.delta then
+			max_lines = max_lines + 1
+			if AddStat("icon_small_time", string.format("<hl>%.f</>", comp.extra_data.delta), "Time Delta [years]") then goto full end
+		end
 	end
 	-- cube for components that are in an inventory 
 	if header_type == "STAT_EXTRA_DATA" then 
@@ -168,6 +172,10 @@ local function AddStats(max_lines, list, header_type, def, comp, entity, faction
 		if comp and comp.growth_time then
 			max_lines = max_lines + 1
 			if AddStat("icon_small_time", string.format("<gl>%.f</>", comp.growth_time / TICKS_PER_SECOND), "Growth Time [seconds]") then goto full end
+		end
+		if comp and comp.delta then
+			max_lines = max_lines + 1
+			if AddStat("icon_small_time", string.format("<hl>%.f</>", comp.delta), "Time Delta [years]") then goto full end
 		end
 	end 
 
@@ -876,7 +884,7 @@ local function UpdateDefinitionTooltip(deftooltip)
 			remain_stat_lines = v[2] == "hidden" and comp_def.get_ui and AddStats(remain_stat_lines, list, 'STAT_COMPONENT', comp_def, stat_comp, entity, faction) or remain_stat_lines
 			if remain_stat_lines < 0 then break end
 		end
-	elseif options and  options.slot and options.slot.has_extra_data and options.slot.extra_data.yield then 
+	elseif options and  options.slot and options.slot.has_extra_data and (options.slot.extra_data.yield or options.slot.extra_data.delta) then 
 		--print(options.slot.extra_data, options.slot.id)
 		remain_stat_lines = AddStats(remain_stat_lines, list, 'STAT_EXTRA_DATA', {}, options.slot.extra_data , entity, faction)
 	end

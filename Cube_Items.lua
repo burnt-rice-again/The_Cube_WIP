@@ -460,7 +460,7 @@ data.items.ic_cube_gold = {
 	name = "Golden CUBE",
 	index = 1002,
 	desc = [[<hl>Entry 095: Attempt to duplicate the Cube Succeeded! It has shifted into another form</>
-<hl>According to ancient human texts this is an extremly valuable material. Analysis has however failed to find any useful application</>]],
+<bl>According to ancient human texts this is an extremly valuable material. Analysis has however failed to find any useful application</>]],
 	tag = "cube",
 	slot_type = "cube",
 	stack_size = 1,
@@ -473,7 +473,7 @@ data.items.ic_cube_ghost = {
 	name = "Companion CUBE",
 	index = 1002,
 	desc = [[<hl>Entry 096: Emotional Limiter sucessful allowing for attempted destruction of Cube.</>
-	The Enrichment Center is required to remind you that the Weighted Companion Cube cannot talk. In the event that it does talk The Enrichment Centre asks you to ignore its advice.</>]],
+<bl>The Enrichment Center is required to remind you that the Weighted Companion Cube cannot talk. In the event that it does talk The Enrichment Centre asks you to ignore its advice.</>]],
 	tag = "cube",
 	slot_type = "cube",
 	stack_size = 1,

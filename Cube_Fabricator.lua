@@ -99,8 +99,7 @@ function UIMsg.new_game_plus(comp, ent)
 			if not settings.run_times then settings.run_times = {} end
 			table.insert(settings.run_times, Map:GetTotalDays())
 			--Game.DeleteGame("Auto_Save_Cube_Portal_" .. #settings.run_times)
-			-- WARNING REMOVED AUTOSAVE while working on it
-			--Game.SaveGame("Auto_Save_Cube_Portal_" .. #settings.run_times)
+			Game.SaveGame("Auto_Save_Cube_Portal_" .. #settings.run_times)
 			local owner = comp.owner
 			local garage = owner:GetSlotsByType("garage")
 			settings.extra_bots = {}
