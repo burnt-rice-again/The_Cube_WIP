@@ -500,7 +500,7 @@ data.techs.tc_robot_frames_2 = {
 data.techs.tc_robot_frames_3 = {
 	order = 1,
 	name = "Dual Robots", -- recovered database etc.
-	desc = "Multiple systems can be integrated with new neurotic wire",
+	desc = "Improved Power systems allows for better bots",
 	texture = data.frames.f_bot_2s.texture,
 	unlocks = {
 		"f_bot_2s","f_flyer_bot",

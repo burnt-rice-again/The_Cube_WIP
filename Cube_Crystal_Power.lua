@@ -138,7 +138,7 @@ Power output is affected by component effciency boosts.]],
 	consume_list = {crystal_powder = 1,ic_soul_plasma = 1, ic_cube_red = 1},
 	output_list = {ic_soul_angry = 1},
 	cube_out = "ic_cube_empty",
-	drain_rate = 2500,
+	drain_rate = 2750,
 })
 cc_crystal_power:RegisterComponent("cc_power_souls",{
 	name = "Soul Consumption", --"Crystal Power Extractor",
@@ -148,7 +148,7 @@ cc_crystal_power:RegisterComponent("cc_power_souls",{
 	Requires drastically less Cube time compared to crystal power]],
 	visual = "v_power_cell_01_s",
 	production_recipe = CreateProductionRecipe({wire = 4, crystal_powder = 8, steelblock = 4},{c_assembler = 60}, 1),
-	drain_rate = 125,
+	drain_rate = 155,
 	consume_item = "ic_soul_plasma",
 	rgb = {0.9, 0, 1},
 	consume_list = {ic_soul_plasma = 1},
@@ -161,7 +161,7 @@ cc_crystal_power:RegisterComponent("cc_power_phase",{
 	<img width="50" height="50" id="ic_time_crystal"/><img width="32" height="32" image="Main/skin/Icons/Common/32x32/Arrow.png"/><img width="50" height="50" image="Main/textures/icons/values/power.png"/>
 	Less effcient but very portable]],
 	visual = "v_power_cell_01_s",
-	drain_rate = 320,
+	drain_rate = 440,
 	consume_item = "ic_time_crystal",
 	rgb = {0, 1, 1},
 	consume_list = {ic_time_crystal = 1},
@@ -183,7 +183,7 @@ Power output is affected by component effciency boosts.]],
 	--output_list = {ic_soul_angry = 1},
 	cube_out = "ic_cube_empty",
 	consume_item = "fused_electrodes",
-	drain_rate = 25000/2,
+	drain_rate = 25500,
 	attachment_size = "Large",
 })
 
