@@ -86,7 +86,7 @@ data.components.c_internal_field.texture = "Main/textures/icons/hidden/integrate
 -- Weapons in order of unlock
 data.components.c_repairkit.production_recipe = CreateProductionRecipe({["datakey_robot"]=1,["metalplate"]=1}, {["c_assembler"] = 30}, 1)
 data.components.c_repairer.production_recipe = CreateProductionRecipe({["datakey_robot"]=1,["steelblock"]=2}, {["c_assembler"] = 30}, 1)
-data.components.c_portable_turret_red.production_recipe = CreateProductionRecipe({["ic_soul_angry"]=1,["steelblock"]=4, wire = 2}, {["c_assembler"] = 50}, 1)
+data.components.c_portable_turret_red.production_recipe = CreateProductionRecipe({["steelblock"]=4, wire = 9}, {["c_assembler"] = 50}, 1)
 data.components.c_melee_pulse.production_recipe = CreateProductionRecipe({steelblock = 4, datakey_robot = 1, crystal = 4}, {['c_assembler'] = 25},1 )
 data.components.c_adv_portable_turret.production_recipe = CreateProductionRecipe({steelblock = 4, datakey_robot = 1, crystal = 4}, {["c_assembler"] = 60}, 1)
 data.components.c_pulselasers.production_recipe = CreateProductionRecipe({steelblock = 9, datakey_robot = 2, crystal_powder = 4}, {["c_assembler"] = 60}, 1)
@@ -505,7 +505,11 @@ local function anti_cube_explosion(comp)
 				local miner = frame:FindComponent("c_miner",true,count) 
 				if miner then 
 					Map.Defer(function ()
-						miner:Activate()
+						-- miner:SetRegister(1,miner:GetRegister(1))
+						-- miner:Activate()
+						if miner.has_extra_data then 
+							miner.extra_data.loc.x = miner.extra_data.loc.x + 100
+						end
 					end )
 					--miner:SetRegister(1,miner:GetRegister(1))
 					miner.extra_data = nil

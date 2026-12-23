@@ -8,9 +8,9 @@ data.frames.f_bot_1s_a.production_recipe = CreateProductionRecipe({ metalplate =
 -- lvl 1
 data.frames.f_bot_1s_b.production_recipe = CreateProductionRecipe({ metalplate = 2, datakey_robot = 1, steelblock = 4 }, { c_robotics_factory = 80 })
 data.frames.f_bot_1m_a.production_recipe = CreateProductionRecipe({ steelblock = 10, datakey_robot = 1, metalplate = 5 }, { c_robotics_factory = 80 })
-data.frames.f_bot_2s.production_recipe = CreateProductionRecipe({ steelblock = 6, datakey_robot = 2, wire = 4 }, { c_robotics_factory = 80 })
-data.frames.f_transport_bot.production_recipe = CreateProductionRecipe({ ic_soul_happy = 1, wire = 6, metalplate = 8 }, { c_robotics_factory = 80 })
-data.frames.f_bot_1m_b.production_recipe = CreateProductionRecipe({ ic_soul_happy = 1, wire = 4, steelblock = 16 }, { c_robotics_factory = 80 })
+data.frames.f_bot_2s.production_recipe = CreateProductionRecipe({ steelblock = 6, datakey_robot = 2, crystal_powder = 2 }, { c_robotics_factory = 80 })
+data.frames.f_transport_bot.production_recipe = CreateProductionRecipe({ crystal_powder = 1, wire = 6, metalplate = 8 }, { c_robotics_factory = 80 })
+data.frames.f_bot_1m_b.production_recipe = CreateProductionRecipe({ crystal_powder = 2, wire = 12, steelblock = 16 }, { c_robotics_factory = 80 })
 -- lvl2 
 data.frames.f_bot_1s_as.production_recipe = CreateProductionRecipe({ reinforced_plate = 9, ic_soul_happy = 1, datakey_robot = 4 }, { c_robotics_factory = 80 })
 data.frames.f_bot_1s_as.movement_speed = 6
@@ -68,7 +68,7 @@ data.frames.f_building3x2a.component_boost = 50
 data.frames.f_building3x2a.components = nil
 
 -- flying frames
-data.frames.f_flyer_bot.production_recipe = CreateProductionRecipe({ wire = 4, datakey_robot = 2, metalplate = 4 }, { c_robotics_factory = 50, c_landing_pad = 50 })
+data.frames.f_flyer_bot.production_recipe = CreateProductionRecipe({ crystal_powder = 1, datakey_robot = 2, metalplate = 4 }, { c_robotics_factory = 50, c_landing_pad = 50 })
 data.frames.f_flyer_bot.race = "robot"
 data.frames.f_flyer_m.production_recipe = CreateProductionRecipe({ ldframe = 2, ic_soul_happy = 4, reinforced_plate = 6 }, { c_robotics_factory = 80, c_landing_pad = 80  })
 data.frames.f_drone_transfer_a.production_recipe = CreateProductionRecipe({ ldframe = 1, ic_soul_happy = 1, metalplate = 2 }, { c_robotics_factory = 80, c_landing_pad = 80, c_drone_comp = 40, c_drone_port = 40, c_drone_launcher = 40})

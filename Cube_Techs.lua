@@ -507,7 +507,7 @@ data.techs.tc_robot_frames_3 = {
 	},
 	require_tech = { "tc_robot_frames_2" },
 	progress_count = 25,
-	uplink_recipe = CreateUplinkRecipe({ datakey_robot = 1, steelblock = 1, wire = 1}, 50),
+	uplink_recipe = CreateUplinkRecipe({ datakey_robot = 1, steelblock = 1, crystal_powder = 1}, 50),
 	category = "Independance",
 }
 data.techs.tc_robot_frames_4 = {
@@ -521,7 +521,7 @@ data.techs.tc_robot_frames_4 = {
 	},
 	require_tech = { "tc_robot_frames_3" },
 	progress_count = 50,
-	uplink_recipe = CreateUplinkRecipe({ datakey_robot = 1, steelblock = 1, wire = 1, ic_soul_happy = 1}, 50),
+	uplink_recipe = CreateUplinkRecipe({ datakey_robot = 1, steelblock = 1, wire = 1, crystal_powder = 1}, 50),
 	category = "Independance",
 }
 data.techs.tc_robot_frames_5 = {

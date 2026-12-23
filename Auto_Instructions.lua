@@ -184,3 +184,6 @@ Leave input empty to target self
 Click the <hl>Add Item</> button to add specific settings to modify.
 <bl> Mod: Automation Tools</>]],
 }
+
+
+-- add a move group instruction

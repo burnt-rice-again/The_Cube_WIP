@@ -495,7 +495,7 @@ data.items.ic_cube_posi = {
 	--production_recipe = CreateProductionRecipe({ ic_cube_blue = 1, hdframe = 1 }, { c_robotics_factory = 200, }),
 }
 data.items.ic_cube_super = {
-	name = "Neutronium-CUBE",
+	name = "Neutronium CUBE",
 	index = 1002,
 	desc = [[<rl>Entry 098: Introspection model malfunctioning. Understanding of self not calculatable with future timelines. Rebooting..........</>]],
 	tag = "cube",
