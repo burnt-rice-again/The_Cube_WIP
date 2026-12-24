@@ -242,9 +242,9 @@ local cc_time_travel_machine = Comp:RegisterComponent("cc_time_travel_machine",{
 	--power = -500,
 	registers = {
         --{tip = "<header>Request Charge</>\n\nThe further into the future or past the more resources the robots can return\n\nHowever prepare for proportionally stronger retaliations from the inhabitants of that timeline"},
-        --{ read_only = true, ui_icon = "icon_small_time", tip = "<header>Years Travelled</>\n\nThe further into the future or past the more resources the robots can return\n\nHowever prepare for proportionally stronger retaliations from the inhabitants of that timeline"},
         { read_only = true, ui_icon = "icon_small_time", tip = "<header>Resupply Required</>\n\nItems/bots required to resupply the party"},
         { read_only = true, ui_icon = "icon_warning", tip = "<header>Defenders At Current Time</>\n\nThe Amount of defenders that will spawn if the portal collapses\nChanges with each jump in time."},
+        { read_only = true, ui_icon = "icon_small_time", tip = "<header>Years Travelled</>\n\nThe further into the future the more resources the raid can obtain\n\nHowever prepare for proportionally stronger retaliations from the inhabitants of that timeline"},
     },
 	get_ui = false,
 	output_item = "fused_electrodes",
@@ -266,7 +266,9 @@ function  cc_time_travel_machine:on_add(comp, cause)
     if comp:RegisterIsEmpty(2) then 
         comp:SetRegisterNum(2,math.random(0,30))--delta_to_output(comp.extra_data.delta)*2+10)
     end 
-
+    if comp:RegisterIsEmpty(3) then 
+        comp:SetRegisterNum(3, comp.extra_data.delta)--delta_to_output(comp.extra_data.delta)*2+10)
+    end 
 
     comp:Activate()
 end
@@ -373,6 +375,7 @@ function  cc_time_travel_machine:on_update(comp, cause)
         comp.faction:Unlock('xc_pop_tt_conversation')
         spawn_robot_attack(comp, comp:GetRegisterNum(2), {range = self.range})
         comp.extra_data.delta = math.ceil(comp.extra_data.delta * 0.9)
+        comp:SetRegisterNum(3, comp.extra_data.delta)
         -- spawn attackers 
         comp:SetRegisterNum(2,0)
         comp:SetStateSleep(1000)
@@ -421,6 +424,7 @@ function  cc_time_travel_machine:on_update(comp, cause)
             end
             -- update tally 
             comp.extra_data.delta = comp.extra_data.delta + 10
+            comp:SetRegisterNum(3, comp.extra_data.delta)
             if comp.faction.extra_data.best_time_delta < comp.extra_data.delta then
                 comp.faction.extra_data.best_time_delta = comp.extra_data.delta
             end
