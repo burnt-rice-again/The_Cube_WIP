@@ -23,6 +23,15 @@ local stat_layout<const> = [[
 	</HorizontalList>
 ]]
 
+local function Tech_GetSeenUnlocksLocal()
+	if type(Tech_GetUnlocks) == "function" then
+		local Unlocks, Known, Seen = Tech_GetUnlocks()
+		return Seen
+	else 
+		return Tech_GetSeenUnlocks()
+	end
+end
+
 local function AddStats(max_lines, list, header_type, def, comp, entity, faction)
 	if max_lines < 0 then return max_lines end
 
@@ -598,7 +607,7 @@ local function UpdateDefinitionTooltip(deftooltip)
 		list:Add("<Text margin_bottom=8 halign=center wrapsize=300 wrap=true style=desc/>").text = desc
 	end
 
-	local locked_desc, is_unlocked, seen_unlocks = def.locked_desc, def_id and faction:IsUnlocked(def_id), Tech_GetSeenUnlocks()
+	local locked_desc, is_unlocked, seen_unlocks = def.locked_desc, def_id and faction:IsUnlocked(def_id), Tech_GetSeenUnlocksLocal()
 	if locked_desc and not is_unlocked then
 		list:Add("<Text margin_bottom=8 halign=center wrapsize=300 wrap=true style=rl/>").text = locked_desc
 	end

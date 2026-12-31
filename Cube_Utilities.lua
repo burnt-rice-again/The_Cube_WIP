@@ -254,7 +254,7 @@ function DeserializeItems(ent, data)
 			elseif slot_data.extra_data ~= nil then 
 				val:SetItemAndStack(slot_data.id, slot_data.stack, Tool.Copy(slot_data.extra_data))
 			else 
-				print(val, slot_data)
+				--print(val, slot_data)
 				val:SetItemAndStack(slot_data.id, slot_data.stack)
 			end
 		end
